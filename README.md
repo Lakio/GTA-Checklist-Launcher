@@ -1,6 +1,6 @@
 # GTA Checklist
 
-Launcher qui liste tous les GTA (sauf GTA Online). Choisis le jeu auquel tu joues pour ouvrir sa checklist du 100 %.
+Launcher qui liste tous les GTA (sauf GTA Online) pour lancer la checklist 100%.
 
 ## Lancer
 
