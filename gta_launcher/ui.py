@@ -1,24 +1,102 @@
-"""Fenêtre du launcher : une carte par jeu, groupées par époque."""
+"""Fenêtre du launcher : une jaquette par jeu, groupées par époque."""
 
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QCursor
+from PySide6.QtCore import QEvent, QRectF, Qt, Signal
+from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QImage, QLinearGradient,
+                           QPainter, QPainterPath, QPixmap)
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
-                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+                               QScrollArea, QVBoxLayout, QWidget)
 
 from . import APP_NAME, __version__
+from .covers import CoverDownloader, cover_path
 from .games import ERAS, GAMES, Game
 from .locator import find_target, launch, load_settings, save_settings
 
-CARD_MIN_WIDTH = 290
+COVER_W, COVER_H = 184, 236   # format proche des jaquettes (~0,78)
+CARD_PAD = 8
+CARD_W = COVER_W + 2 * CARD_PAD
+GRID_SPACING = 12
 
 
 def _mix(color: str, alpha: float) -> str:
     c = QColor(color)
     return f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
+
+
+class CoverView(QWidget):
+    """Jaquette aux coins arrondis. En gris si la checklist n'existe pas encore."""
+
+    def __init__(self, game: Game):
+        super().__init__()
+        self.game = game
+        self.setFixedSize(COVER_W, COVER_H)
+        self.color: QImage | None = None
+        self.gray: QImage | None = None
+        self.ready = False
+        self.is_last = False
+
+    def set_image(self, path: Path | None) -> None:
+        img = QImage(str(path)) if path else QImage()
+        if img.isNull():
+            self.color = self.gray = None
+        else:
+            self.color = img.convertToFormat(QImage.Format_ARGB32)
+            self.gray = img.convertToFormat(QImage.Format_Grayscale8)
+        self.update()
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+        rect = QRectF(self.rect())
+        clip = QPainterPath()
+        clip.addRoundedRect(rect, 6, 6)
+        p.setClipPath(clip)
+        img = self.color if self.ready else self.gray
+        if img is None:
+            self._paint_placeholder(p, rect)
+        else:
+            p.fillRect(rect, QColor("#101214"))
+            # image entière, jamais rognée : les titres touchent souvent les bords
+            scaled = img.scaled(self.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            p.drawImage(int((rect.width() - scaled.width()) / 2),
+                        int((rect.height() - scaled.height()) / 2), scaled)
+            if not self.ready:
+                p.fillRect(rect, QColor(16, 18, 20, 110))
+        if self.is_last:
+            self._paint_badge(p, "Dernière partie")
+
+    def _paint_placeholder(self, p: QPainter, rect: QRectF) -> None:
+        accent = QColor(self.game.color)
+        if not self.ready:
+            gray = accent.lightness()
+            accent = QColor(gray, gray, gray).darker(160)
+        grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
+        grad.setColorAt(0, accent)
+        grad.setColorAt(1, accent.darker(320))
+        p.fillRect(rect, grad)
+        p.setPen(QColor(255, 255, 255, 230))
+        font = QFont(self.font())
+        font.setPointSizeF(13)
+        font.setBold(True)
+        p.setFont(font)
+        p.drawText(rect.adjusted(14, 14, -14, -14), Qt.AlignCenter | Qt.TextWordWrap,
+                   self.game.title)
+
+    def _paint_badge(self, p: QPainter, text: str) -> None:
+        font = QFont(self.font())
+        font.setPointSizeF(8)
+        font.setBold(True)
+        p.setFont(font)
+        w = p.fontMetrics().horizontalAdvance(text) + 14
+        badge = QRectF(8, 8, w, 20)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(20, 22, 26, 220))
+        p.drawRoundedRect(badge, 4, 4)
+        p.setPen(QColor("#f2f2f2"))
+        p.drawText(badge, Qt.AlignCenter, text)
 
 
 class GameCard(QFrame):
@@ -31,59 +109,49 @@ class GameCard(QFrame):
         self.target: Path | None = None
         self.setObjectName("card")
         self.setCursor(QCursor(Qt.PointingHandCursor))
-        self.setMinimumWidth(CARD_MIN_WIDTH)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(16, 12, 14, 12)
-        lay.setSpacing(4)
+        lay.setContentsMargins(CARD_PAD, CARD_PAD, CARD_PAD, CARD_PAD)
+        lay.setSpacing(6)
+        self.cover = CoverView(game)
         title = QLabel(game.title)
         title.setObjectName("cardTitle")
         title.setWordWrap(True)
-        meta = QLabel(f"{game.year}  ·  {game.platforms}")
-        meta.setObjectName("cardMeta")
-        meta.setWordWrap(True)
-        summary = QLabel(game.summary)
-        summary.setObjectName("cardSummary")
-        summary.setWordWrap(True)
-        summary.setMinimumHeight(48)
-        summary.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        title.setFixedWidth(COVER_W)
+        title.setFixedHeight(title.fontMetrics().lineSpacing() * 2 + 4)
+        title.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.status = QLabel()
         self.status.setObjectName("cardStatus")
-        self.last = QLabel("Dernière partie")
-        self.last.setObjectName("cardLast")
-        self.last.hide()
-        bottom = QHBoxLayout()
-        bottom.addWidget(self.status)
-        bottom.addStretch(1)
-        bottom.addWidget(self.last)
-        for w in (title, meta, summary):
-            lay.addWidget(w)
-        lay.addStretch(1)
-        lay.addLayout(bottom)
+        lay.addWidget(self.cover)
+        lay.addWidget(title)
+        lay.addWidget(self.status)
+        self.setFixedWidth(CARD_W)
         self.set_state(None, False)
+
+    def set_cover(self, path: Path | None) -> None:
+        self.cover.set_image(path)
 
     def set_state(self, target: Path | None, is_last: bool) -> None:
         self.target = target
         accent = self.game.color
         ready = target is not None
-        self.setProperty("ready", ready)
+        self.cover.ready = ready
+        self.cover.is_last = is_last
+        self.cover.update()
         self.status.setText("▶  Lancer la checklist" if ready else "Checklist à venir")
         self.status.setStyleSheet(
             f"color: {QColor(accent).lighter(125).name()}; font-weight: 600;"
             if ready else "color: #6b7280;")
-        self.last.setVisible(is_last)
         self.setToolTip(str(target) if ready else
                         f"Aucune checklist trouvée (dossier attendu : {self.game.folder})")
         self.setStyleSheet(f"""
             QFrame#card {{
-                background: {_mix(accent, 0.10) if ready else '#1a1d22'};
-                border: 1px solid {_mix(accent, 0.55) if ready else '#2a2f36'};
-                border-left: 4px solid {accent if ready else _mix(accent, 0.35)};
+                background: {_mix(accent, 0.12) if ready else '#1a1d22'};
+                border: 1px solid {_mix(accent, 0.6) if ready else '#2a2f36'};
                 border-radius: 8px;
             }}
             QFrame#card:hover {{
-                background: {_mix(accent, 0.20) if ready else '#20242a'};
+                background: {_mix(accent, 0.24) if ready else '#20242a'};
                 border-color: {accent if ready else '#3a4049'};
             }}
         """)
@@ -110,31 +178,26 @@ class EraSection(QWidget):
         head.setObjectName("eraTitle")
         lay.addWidget(head)
         self.grid = QGridLayout()
-        self.grid.setSpacing(10)
+        self.grid.setSpacing(GRID_SPACING)
+        self.grid.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         lay.addLayout(self.grid)
-        self.columns = 0
 
     def relayout(self, width: int, visible: set[str]) -> None:
         shown = [c for c in self.cards if c.game.code in visible]
         self.setVisible(bool(shown))
-        cols = max(1, (width + 10) // (CARD_MIN_WIDTH + 10))
+        cols = max(1, (width + GRID_SPACING) // (CARD_W + GRID_SPACING))
         for c in self.cards:
             self.grid.removeWidget(c)
             c.setVisible(c in shown)
         for i, card in enumerate(shown):
             self.grid.addWidget(card, i // cols, i % cols)
-        for col in range(max(cols, self.columns)):
-            self.grid.setColumnStretch(col, 1 if col < cols else 0)
-            # colonnes vides gardées pour qu'une carte seule ne prenne pas toute la largeur
-            self.grid.setColumnMinimumWidth(col, CARD_MIN_WIDTH if col < cols else 0)
-        self.columns = cols
 
 
 class LauncherWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
-        self.resize(1240, 820)
+        self.resize(1240, 860)
         self.settings = load_settings()
         self.cards: dict[str, GameCard] = {}
 
@@ -186,6 +249,7 @@ class LauncherWindow(QMainWindow):
                 card = GameCard(game)
                 card.clicked.connect(self.open_card)
                 card.menu_requested.connect(self.card_menu)
+                card.set_cover(cover_path(game, self.settings))
                 self.cards[game.code] = card
                 cards.append(card)
             section = EraSection(era_title, cards)
@@ -204,10 +268,31 @@ class LauncherWindow(QMainWindow):
         self.scroll.viewport().installEventFilter(self)
         root.addWidget(self.scroll, 1)
         self.setCentralWidget(central)
-        self.statusBar().showMessage(
-            "Clic pour lancer · clic droit pour choisir l'exécutable d'une checklist")
+        self.hint = "Clic pour lancer · clic droit pour choisir l'exécutable ou la jaquette"
+        self.statusBar().showMessage(self.hint)
 
         self.detect()
+
+        self.downloader = CoverDownloader(self)
+        self.downloader.ready.connect(self._cover_ready)
+        self.downloader.finished.connect(self._covers_done)
+        self.downloader.fetch(GAMES)
+        if self.downloader.busy:
+            self.statusBar().showMessage("Téléchargement des jaquettes…")
+
+    # -- Jaquettes -----------------------------------------------------
+    def _cover_ready(self, code: str) -> None:
+        card = self.cards[code]
+        card.set_cover(cover_path(card.game, self.settings))
+
+    def _covers_done(self, failed: int) -> None:
+        if failed:
+            self.statusBar().showMessage(
+                f"{failed} jaquette{'s' if failed > 1 else ''} non téléchargée"
+                f"{'s' if failed > 1 else ''} (pas de connexion ?). "
+                "Nouvel essai au prochain lancement.")
+        else:
+            self.statusBar().showMessage(self.hint)
 
     # -- Détection -----------------------------------------------------
     def detect(self) -> None:
@@ -223,7 +308,7 @@ class LauncherWindow(QMainWindow):
             g = card.game
             if self.only_ready.isChecked() and card.target is None:
                 continue
-            if text and text not in f"{g.title} {g.code} {g.year} {g.platforms}".lower():
+            if text and text not in f"{g.title} {g.code} {g.year}".lower():
                 continue
             visible.add(code)
         width = self.scroll.viewport().width() - 6
@@ -270,20 +355,30 @@ class LauncherWindow(QMainWindow):
             self.close()
 
     def card_menu(self, card: GameCard) -> None:
+        code = card.game.code
         menu = QMenu(self)
-        act_open = QAction("Lancer la checklist", menu)
-        act_open.setEnabled(card.target is not None)
-        act_open.triggered.connect(lambda: self.open_card(card))
-        act_choose = QAction("Choisir l'exécutable…", menu)
-        act_choose.triggered.connect(lambda: self.choose_target(card))
-        act_reset = QAction("Revenir à la détection automatique", menu)
-        act_reset.setEnabled(card.game.code in self.settings.get("paths", {}))
-        act_reset.triggered.connect(lambda: self.reset_target(card))
-        act_folder = QAction("Ouvrir le dossier", menu)
-        act_folder.setEnabled(card.target is not None)
-        act_folder.triggered.connect(lambda: os.startfile(card.target.parent))
-        for act in (act_open, None, act_choose, act_reset, act_folder):
-            menu.addSeparator() if act is None else menu.addAction(act)
+        actions = [
+            ("Lancer la checklist", card.target is not None, lambda: self.open_card(card)),
+            None,
+            ("Choisir l'exécutable…", True, lambda: self.choose_target(card)),
+            ("Revenir à la détection automatique", code in self.settings.get("paths", {}),
+             lambda: self.reset_target(card)),
+            ("Ouvrir le dossier", card.target is not None,
+             lambda: os.startfile(card.target.parent)),
+            None,
+            ("Choisir une jaquette…", True, lambda: self.choose_cover(card)),
+            ("Jaquette par défaut", code in self.settings.get("covers", {}),
+             lambda: self.reset_cover(card)),
+        ]
+        for entry in actions:
+            if entry is None:
+                menu.addSeparator()
+                continue
+            label, enabled, slot = entry
+            act = QAction(label, menu)
+            act.setEnabled(enabled)
+            act.triggered.connect(slot)
+            menu.addAction(act)
         menu.exec(QCursor.pos())
 
     def choose_target(self, card: GameCard) -> None:
@@ -300,6 +395,25 @@ class LauncherWindow(QMainWindow):
         self.settings.get("paths", {}).pop(card.game.code, None)
         save_settings(self.settings)
         self.detect()
+
+    def choose_cover(self, card: GameCard) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, f"Jaquette de {card.game.title}", "",
+            "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
+        if not path:
+            return
+        if QPixmap(path).isNull():
+            QMessageBox.warning(self, APP_NAME, "Cette image n'a pas pu être lue.")
+            return
+        self.settings.setdefault("covers", {})[card.game.code] = path
+        save_settings(self.settings)
+        card.set_cover(cover_path(card.game, self.settings))
+
+    def reset_cover(self, card: GameCard) -> None:
+        self.settings.get("covers", {}).pop(card.game.code, None)
+        save_settings(self.settings)
+        card.set_cover(cover_path(card.game, self.settings))
+        self.downloader.fetch([card.game])
 
     def _toggle_only_ready(self, value: bool) -> None:
         self._set_setting("only_ready", value)

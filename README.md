@@ -23,13 +23,25 @@ Double-clique sur **`Lancer.bat`**. Au premier lancement, l'environnement Python
 | HD | GTA IV, The Lost and Damned, The Ballad of Gay Tony, Chinatown Wars, GTA V, GTA VI |
 | Definitive Edition | GTA III, Vice City, San Andreas |
 
-- Un clic sur une carte lance la checklist du jeu.
-- Un jeu sans checklist affiche « Checklist à venir ».
+- Chaque jeu est affiché avec sa jaquette. Un clic dessus lance la checklist du jeu.
+- Un jeu sans checklist a sa jaquette en gris et affiche « Checklist à venir ».
 - Le badge « Dernière partie » marque le dernier jeu lancé.
 - Clic droit sur une carte pour :
   - choisir l'exécutable à la main ;
   - revenir à la détection automatique ;
-  - ouvrir le dossier de la checklist.
+  - ouvrir le dossier de la checklist ;
+  - choisir une autre jaquette (n'importe quelle image) ou revenir à celle par défaut.
+
+## Jaquettes
+
+Les jaquettes ne sont pas incluses dans le dépôt. Le launcher les télécharge au premier lancement, puis les garde en cache. Il faut donc une connexion Internet la première fois.
+
+- **Wikipédia** : jeux d'origine, avec l'image de l'article du jeu. GTA Advance vient du Wikipédia portugais, London 1961 du Wikipédia russe. London 1961 était une extension gratuite sans boîte, c'est donc sa bannière titre.
+- **Steam** : les trois Definitive Edition.
+
+Quand l'adresse d'une jaquette change dans le code, le launcher la télécharge à nouveau.
+
+Si une jaquette ne se télécharge pas, le launcher affiche le titre du jeu à la place et réessaie au lancement suivant.
 
 ## Comment le launcher trouve les checklists
 
@@ -54,4 +66,9 @@ Pour ajouter un jeu, crée son projet `<code>_Checklist` à côté des autres. I
 
 ## Fichiers
 
-Les réglages sont dans `%APPDATA%\GTA_Checklist\launcher.json` : chemins choisis à la main, filtres, dernier jeu lancé.
+Les données du launcher sont dans `%APPDATA%\GTA_Checklist` :
+
+| Fichier | Contenu |
+|---|---|
+| `launcher.json` | réglages : chemins et jaquettes choisis à la main, filtres, dernier jeu lancé |
+| `covers\` | jaquettes téléchargées |

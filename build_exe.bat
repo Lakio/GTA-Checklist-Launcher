@@ -11,7 +11,6 @@ if not exist ".venv\Scripts\python.exe" (
     --add-data "assets\icon.ico;assets" ^
     --exclude-module tkinter ^
     --exclude-module unittest ^
-    --exclude-module PySide6.QtNetwork ^
     --exclude-module PySide6.QtQml ^
     --exclude-module PySide6.QtQuick ^
     --exclude-module PySide6.QtOpenGL ^

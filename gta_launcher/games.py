@@ -5,9 +5,22 @@ Chaque jeu a un code. Sa checklist est une appli à part, rangée dans un dossie
 la version sources). Exemple : GTASA_Checklist/dist/GTASA_Checklist.exe.
 Une nouvelle checklist rangée de cette façon apparaît dans le launcher sans
 rien changer ici.
+
+Les jaquettes ne sont pas fournies avec le launcher : elles sont téléchargées
+au premier lancement et gardées en cache dans %APPDATA%\\GTA_Checklist\\covers.
+Sources : Wikipédia, et Steam pour les Definitive Edition.
 """
 
 from dataclasses import dataclass
+from urllib.parse import quote
+
+
+def wiki(file: str, lang: str = "en") -> str:
+    return f"https://{lang}.wikipedia.org/wiki/Special:FilePath/{quote(file.replace(' ', '_'))}"
+
+
+def steam(app_id: int) -> str:
+    return f"https://shared.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900.jpg"
 
 
 @dataclass(frozen=True)
@@ -15,10 +28,9 @@ class Game:
     code: str          # préfixe des dossiers de checklist (GTASA → GTASA_Checklist)
     title: str
     year: int
-    platforms: str
     era: str
     color: str         # couleur d'accent de la carte
-    summary: str       # contenu du 100 % ou de la progression
+    cover: str         # adresse de la jaquette
 
     @property
     def folder(self) -> str:
@@ -34,62 +46,35 @@ ERAS = [
 
 GAMES = [
     # -- Époque 2D -----------------------------------------------------
-    Game("GTA1", "Grand Theft Auto", 1997, "PC, PlayStation, Game Boy Color", "2d", "#c0392b",
-         "Six chapitres sur Liberty City, San Andreas et Vice City. Il faut atteindre le score "
-         "visé dans chaque chapitre."),
-    Game("GTA1969", "GTA: London 1969", 1999, "PC, PlayStation", "2d", "#8e44ad",
-         "Extension de GTA : deux chapitres à Londres, avec missions et score."),
-    Game("GTA1961", "GTA: London 1961", 1999, "PC", "2d", "#7d3c98",
-         "Extension gratuite de London 1969 sur PC, qui se passe en 1961."),
-    Game("GTA2", "Grand Theft Auto 2", 1999, "PC, PlayStation, Dreamcast, Game Boy Color", "2d",
-         "#d35400",
-         "Trois secteurs d'Anywhere City, trois gangs par secteur. Missions, respect des gangs, "
-         "kill frenzies et jetons."),
+    Game("GTA1", "Grand Theft Auto", 1997, "2d", "#c0392b", wiki("GTA - Box Front.jpg")),
+    Game("GTA1969", "GTA: London 1969", 1999, "2d", "#8e44ad",
+         wiki("Grand Theft Auto London 1969.jpg")),
+    # extension gratuite sans boîte : bannière titre
+    Game("GTA1961", "GTA: London 1961", 1999, "2d", "#7d3c98",
+         wiki("Обложка GTA London 1961.png", "ru")),
+    Game("GTA2", "Grand Theft Auto 2", 1999, "2d", "#d35400", wiki("GTA2 Box art.jpg")),
     # -- Époque 3D -----------------------------------------------------
-    Game("GTA3", "Grand Theft Auto III", 2001, "PC, PS2, Xbox, mobile", "3d", "#7f8c8d",
-         "Missions, 100 paquets cachés, rampages, sauts uniques, missions de véhicules "
-         "et import/export."),
-    Game("GTAVC", "GTA: Vice City", 2002, "PC, PS2, Xbox, mobile", "3d", "#e84393",
-         "Missions, propriétés, 100 paquets cachés, sauts uniques, rampages, courses "
-         "et missions de véhicules."),
-    Game("GTASA", "GTA: San Andreas", 2004, "PC, PS2, Xbox, mobile", "3d", "#27ae60",
-         "Missions, tags, photos, fers à cheval, huîtres, écoles, export/import, planques. "
-         "Lecture du jeu en direct et carte."),
-    Game("GTAA", "GTA Advance", 2004, "Game Boy Advance", "3d", "#16a085",
-         "Missions à Liberty City, paquets cachés, rampages et missions annexes."),
-    Game("GTALCS", "GTA: Liberty City Stories", 2005, "PSP, PS2, mobile", "3d", "#2980b9",
-         "Missions, 100 paquets cachés, sauts uniques, rampages, missions de véhicules et "
-         "missions annexes de Toni."),
-    Game("GTAVCS", "GTA: Vice City Stories", 2006, "PSP, PS2", "3d", "#f39c12",
-         "Missions, empire (business), 99 ballons, sauts uniques, rampages et missions "
-         "annexes."),
+    Game("GTA3", "Grand Theft Auto III", 2001, "3d", "#7f8c8d", wiki("GTA3boxcover.jpg")),
+    Game("GTAVC", "GTA: Vice City", 2002, "3d", "#e84393", wiki("Vice-city-cover.jpg")),
+    Game("GTASA", "GTA: San Andreas", 2004, "3d", "#27ae60", wiki("GTASABOX.jpg")),
+    Game("GTAA", "GTA Advance", 2004, "3d", "#16a085", wiki("GTA Advance-cover.jpg", "pt")),
+    Game("GTALCS", "GTA: Liberty City Stories", 2005, "3d", "#2980b9",
+         wiki("Grand Theft Auto Liberty City Stories box.jpg")),
+    Game("GTAVCS", "GTA: Vice City Stories", 2006, "3d", "#f39c12",
+         wiki("GTA Vice City Stories PSP boxart.jpg")),
     # -- Époque HD -----------------------------------------------------
-    Game("GTAIV", "Grand Theft Auto IV", 2008, "PC, PS3, Xbox 360", "hd", "#95a5a6",
-         "Missions, 200 pigeons, 50 sauts uniques, missions d'amis, missions de flics, "
-         "véhicules volés et meurtres."),
-    Game("GTATLAD", "GTA IV: The Lost and Damned", 2009, "PC, PS3, Xbox 360", "hd", "#6d4c41",
-         "Missions de Johnny, 50 mouettes, courses de motos, guerres de gangs et missions "
-         "annexes."),
-    Game("GTATBOGT", "GTA IV: The Ballad of Gay Tony", 2009, "PC, PS3, Xbox 360", "hd",
-         "#e91e63",
-         "Missions de Luis, 50 mouettes, sauts BASE, boîtes de nuit, combats en cage et "
-         "trafic de drogue."),
-    Game("GTACTW", "GTA: Chinatown Wars", 2009, "DS, PSP, mobile", "hd", "#e74c3c",
-         "Missions, caméras de surveillance, sauts uniques, rampages, trafic de drogue et "
-         "médailles."),
-    Game("GTAV", "Grand Theft Auto V", 2013, "PC, PS3, PS4, PS5, Xbox", "hd", "#2ecc71",
-         "Missions, Hasards et Délires, lettres, pièces de vaisseau, sauts uniques, "
-         "activités et hobbies."),
-    Game("GTAVI", "Grand Theft Auto VI", 2026, "PS5, Xbox Series", "hd", "#ff6f91",
-         "Leonida et Vice City. Pas encore sur PC."),
+    Game("GTAIV", "Grand Theft Auto IV", 2008, "hd", "#95a5a6",
+         wiki("Grand Theft Auto IV cover.jpg")),
+    Game("GTATLAD", "GTA IV: The Lost and Damned", 2009, "hd", "#6d4c41",
+         wiki("Grand Theft Auto IV coverart.jpg")),
+    Game("GTATBOGT", "GTA IV: The Ballad of Gay Tony", 2009, "hd", "#e91e63",
+         wiki("The Ballad of Gay Tony cover.jpg")),
+    Game("GTACTW", "GTA: Chinatown Wars", 2009, "hd", "#e74c3c", wiki("ChinatownWars.jpg")),
+    Game("GTAV", "Grand Theft Auto V", 2013, "hd", "#2ecc71", wiki("Grand Theft Auto V.png")),
+    Game("GTAVI", "Grand Theft Auto VI", 2026, "hd", "#ff6f91", wiki("Grand Theft Auto VI.png")),
     # -- Definitive Edition -------------------------------------------
-    Game("GTA3DE", "GTA III – Definitive Edition", 2021, "PC, PS4, PS5, Xbox, Switch, mobile",
-         "de", "#607d8b",
-         "Remaster de GTA III : même 100 %."),
-    Game("GTAVCDE", "GTA Vice City – Definitive Edition", 2021,
-         "PC, PS4, PS5, Xbox, Switch, mobile", "de", "#ec407a",
-         "Remaster de Vice City : même 100 %."),
-    Game("GTASADE", "GTA San Andreas – Definitive Edition", 2021,
-         "PC, PS4, PS5, Xbox, Switch, mobile", "de", "#43a047",
-         "Remaster de San Andreas : même 100 %. La checklist GTASA ne lit pas cette version."),
+    Game("GTA3DE", "GTA III – Definitive Edition", 2021, "de", "#607d8b", steam(1546970)),
+    Game("GTAVCDE", "GTA Vice City – Definitive Edition", 2021, "de", "#ec407a", steam(1546990)),
+    Game("GTASADE", "GTA San Andreas – Definitive Edition", 2021, "de", "#43a047",
+         steam(1547000)),
 ]

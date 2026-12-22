@@ -46,13 +46,9 @@ def apply_theme(app: QApplication) -> None:
         QLabel#appSubtitle { color: #8b949e; }
         QLabel#eraTitle { color: #8b949e; font-size: 9pt; font-weight: 700;
                           letter-spacing: 2px; }
-        QLabel#cardTitle { font-size: 12.5pt; font-weight: 700; color: #f2f2f2;
+        QLabel#cardTitle { font-size: 10pt; font-weight: 600; color: #eceff1;
                            background: transparent; }
-        QLabel#cardMeta { color: #9aa4af; font-size: 8.5pt; background: transparent; }
-        QLabel#cardSummary { color: #c3c9d0; font-size: 9pt; background: transparent; }
-        QLabel#cardStatus { background: transparent; }
-        QLabel#cardLast { color: #1f2329; background: #e6e6e6; border-radius: 3px;
-                          padding: 1px 6px; font-size: 8pt; font-weight: 600; }
+        QLabel#cardStatus { background: transparent; font-size: 8.5pt; }
     """)
 
 
