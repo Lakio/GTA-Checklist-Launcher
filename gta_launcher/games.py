@@ -9,6 +9,9 @@ rien changer ici.
 Les jaquettes ne sont pas fournies avec le launcher : elles sont téléchargées
 au premier lancement et gardées en cache dans %APPDATA%\\GTA_Checklist\\covers.
 Sources : Wikipédia, et Steam pour les Definitive Edition.
+
+Un jeu qui a un dépôt GitHub (repo) peut aussi être téléchargé par le launcher
+depuis la dernière release du dépôt (voir updates.py).
 """
 
 from dataclasses import dataclass
@@ -31,6 +34,7 @@ class Game:
     era: str
     color: str         # couleur d'accent de la carte
     cover: str         # adresse de la jaquette
+    repo: str = ""     # dépôt GitHub dont les releases publient « <code>_Checklist.exe »
 
     @property
     def folder(self) -> str:
@@ -54,9 +58,12 @@ GAMES = [
          wiki("Обложка GTA London 1961.png", "ru")),
     Game("GTA2", "Grand Theft Auto 2", 1999, "2d", "#d35400", wiki("GTA2 Box art.jpg")),
     # -- Époque 3D -----------------------------------------------------
-    Game("GTA3", "Grand Theft Auto III", 2001, "3d", "#7f8c8d", wiki("GTA3boxcover.jpg")),
-    Game("GTAVC", "GTA: Vice City", 2002, "3d", "#e84393", wiki("Vice-city-cover.jpg")),
-    Game("GTASA", "GTA: San Andreas", 2004, "3d", "#27ae60", wiki("GTASABOX.jpg")),
+    Game("GTA3", "Grand Theft Auto III", 2001, "3d", "#7f8c8d", wiki("GTA3boxcover.jpg"),
+         repo="Lakio/GTA3-Checklist"),
+    Game("GTAVC", "GTA: Vice City", 2002, "3d", "#e84393", wiki("Vice-city-cover.jpg"),
+         repo="Lakio/GTAVC-Checklist"),
+    Game("GTASA", "GTA: San Andreas", 2004, "3d", "#27ae60", wiki("GTASABOX.jpg"),
+         repo="Lakio/GTASA-Checklist"),
     Game("GTAA", "GTA Advance", 2004, "3d", "#16a085", wiki("GTA Advance-cover.jpg", "pt")),
     Game("GTALCS", "GTA: Liberty City Stories", 2005, "3d", "#2980b9",
          wiki("Grand Theft Auto Liberty City Stories box.jpg")),

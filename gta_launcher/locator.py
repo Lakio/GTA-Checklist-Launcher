@@ -51,6 +51,7 @@ def search_roots() -> list[Path]:
     # launcher lancé depuis dist\ : on remonte jusqu'au dossier qui contient les projets
     for parent in list(here.parents)[:3]:
         roots += [parent, parent / "checklists"]
+    roots.append(app_dir() / "checklists")      # téléchargées, si le dossier du launcher est protégé
     seen, out = set(), []
     for r in roots:
         key = str(r).lower()

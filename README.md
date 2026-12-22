@@ -12,7 +12,19 @@ Chaque checklist est un projet à part, avec son propre dépôt :
 | GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) |
 | GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) |
 
-Clone ou télécharge chaque dépôt à côté de celui du launcher, dans le dossier `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
+Le plus simple est de laisser le launcher les télécharger (voir ci-dessous). Pour travailler sur leur code, clone chaque dépôt à côté de celui du launcher, dans le dossier `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
+
+## Téléchargement depuis GitHub
+
+Au démarrage, le launcher demande à GitHub la dernière release de chaque checklist qui a un dépôt.
+
+- Un jeu dont la checklist n'est pas installée affiche **« ⬇ Télécharger »**, avec un cadre en pointillés. Un clic télécharge l'exe de la release dans le dossier `checklists\` à côté du launcher, où il est trouvé ensuite sans réglage.
+- Si ce dossier n'est pas modifiable (par exemple dans `Program Files`), la checklist va dans `%APPDATA%\GTA_Checklist\checklists`.
+- Quand une nouvelle release sort pour une checklist installée par le launcher, la carte affiche **« mise à jour »**. Clic droit, puis **Mettre à jour**. Il faut que la checklist soit fermée pendant la mise à jour.
+- Une checklist trouvée ailleurs, par exemple une version de développement dans `dist\`, n'est jamais signalée comme à mettre à jour.
+- Clic droit, puis **Voir sur GitHub**, pour ouvrir la page des releases.
+
+Pour qu'une checklist soit téléchargeable, son jeu doit avoir un dépôt (`repo`) dans [gta_launcher/games.py](gta_launcher/games.py), et sa release doit contenir un fichier `<code>_Checklist.exe`.
 
 ## Lancer
 
@@ -84,5 +96,5 @@ Les données du launcher sont dans `%APPDATA%\GTA_Checklist` :
 
 | Fichier | Contenu |
 |---|---|
-| `launcher.json` | réglages : chemins et jaquettes choisis à la main, filtres, dernier jeu lancé |
+| `launcher.json` | réglages : chemins et jaquettes choisis à la main, filtres, dernier jeu lancé, version des checklists téléchargées |
 | `covers\` | jaquettes téléchargées |

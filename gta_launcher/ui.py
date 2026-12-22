@@ -3,9 +3,9 @@
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QRectF, Qt, Signal
-from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QImage, QLinearGradient,
-                           QPainter, QPainterPath, QPixmap)
+from PySide6.QtCore import QEvent, QRectF, Qt, QUrl, Signal
+from PySide6.QtGui import (QAction, QColor, QCursor, QDesktopServices, QFont, QImage,
+                           QLinearGradient, QPainter, QPainterPath, QPixmap)
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
                                QScrollArea, QVBoxLayout, QWidget)
@@ -14,6 +14,7 @@ from . import APP_NAME, __version__
 from .covers import CoverDownloader, cover_path
 from .games import ERAS, GAMES, Game
 from .locator import find_target, launch, load_settings, save_settings
+from .updates import ChecklistUpdater, Release, version_key
 
 COVER_W, COVER_H = 184, 236   # format proche des jaquettes (~0,78)
 CARD_PAD = 8
@@ -131,28 +132,50 @@ class GameCard(QFrame):
     def set_cover(self, path: Path | None) -> None:
         self.cover.set_image(path)
 
-    def set_state(self, target: Path | None, is_last: bool) -> None:
+    def set_state(self, target: Path | None, is_last: bool, release: Release | None = None,
+                  update: str | None = None, progress: float | None = None) -> None:
+        """target : checklist trouvée ; release : dernière version sur GitHub ;
+        update : nouvelle version d'une checklist téléchargée ; progress : 0..1."""
         self.target = target
+        self.release = release
         accent = self.game.color
         ready = target is not None
+        downloadable = not ready and release is not None
+        lit = ready or downloadable
         self.cover.ready = ready
         self.cover.is_last = is_last
         self.cover.update()
-        self.status.setText("▶  Lancer la checklist" if ready else "Checklist à venir")
+        if progress is not None:
+            text = f"⬇  Téléchargement… {progress * 100:.0f} %"
+        elif ready and update:
+            text = f"▶  Lancer  ·  mise à jour {update}"
+        elif ready:
+            text = "▶  Lancer la checklist"
+        elif downloadable:
+            text = f"⬇  Télécharger ({release.tag})"
+        else:
+            text = "Checklist à venir"
+        self.status.setText(text)
         self.status.setStyleSheet(
             f"color: {QColor(accent).lighter(125).name()}; font-weight: 600;"
-            if ready else "color: #6b7280;")
-        self.setToolTip(str(target) if ready else
-                        f"Aucune checklist trouvée (dossier attendu : {self.game.folder})")
+            if lit or progress is not None else "color: #6b7280;")
+        if ready:
+            tip = str(target) + (f"\nNouvelle version disponible : {update} (clic droit)"
+                                 if update else "")
+        elif downloadable:
+            tip = f"Clic pour télécharger la checklist depuis GitHub ({self.game.repo})"
+        else:
+            tip = f"Aucune checklist trouvée (dossier attendu : {self.game.folder})"
+        self.setToolTip(tip)
         self.setStyleSheet(f"""
             QFrame#card {{
                 background: {_mix(accent, 0.12) if ready else '#1a1d22'};
-                border: 1px solid {_mix(accent, 0.6) if ready else '#2a2f36'};
+                border: 1px {'dashed' if downloadable else 'solid'} {_mix(accent, 0.6) if lit else '#2a2f36'};
                 border-radius: 8px;
             }}
             QFrame#card:hover {{
-                background: {_mix(accent, 0.24) if ready else '#20242a'};
-                border-color: {accent if ready else '#3a4049'};
+                background: {_mix(accent, 0.24) if lit else '#20242a'};
+                border-color: {accent if lit else '#3a4049'};
             }}
         """)
 
@@ -268,10 +291,19 @@ class LauncherWindow(QMainWindow):
         self.scroll.viewport().installEventFilter(self)
         root.addWidget(self.scroll, 1)
         self.setCentralWidget(central)
-        self.hint = "Clic pour lancer · clic droit pour choisir l'exécutable ou la jaquette"
+        self.hint = ("Clic pour lancer ou télécharger · clic droit pour les mises à jour, "
+                     "l'exécutable ou la jaquette")
         self.statusBar().showMessage(self.hint)
 
+        self.progress: dict[str, float] = {}
+        self.updater = ChecklistUpdater(self)
+        self.updater.release_found.connect(lambda _code, _rel: self.detect())
+        self.updater.progress.connect(self._download_progress)
+        self.updater.installed.connect(self._download_done)
+        self.updater.failed.connect(self._download_failed)
+
         self.detect()
+        self.updater.check(GAMES)
 
         self.downloader = CoverDownloader(self)
         self.downloader.ready.connect(self._cover_ready)
@@ -298,15 +330,29 @@ class LauncherWindow(QMainWindow):
     def detect(self) -> None:
         last = self.settings.get("last")
         for code, card in self.cards.items():
-            card.set_state(find_target(card.game, self.settings), code == last)
+            target = find_target(card.game, self.settings)
+            release = self.updater.releases.get(code)
+            card.set_state(target, code == last, release,
+                           self._update_for(code, target, release), self.progress.get(code))
         self.refresh_layout()
+
+    def _update_for(self, code: str, target: Path | None, release: Release | None) -> str | None:
+        """Version plus récente d'une checklist installée par le launcher, sinon None."""
+        record = self.settings.get("downloads", {}).get(code)
+        if not (record and target and release):
+            return None
+        if Path(record.get("path", "")).resolve() != target.resolve():
+            return None             # checklist trouvée ailleurs (version de développement…)
+        if version_key(release.tag) > version_key(record.get("tag", "0")):
+            return release.tag
+        return None
 
     def refresh_layout(self) -> None:
         text = self.search.text().strip().lower()
         visible = set()
         for code, card in self.cards.items():
             g = card.game
-            if self.only_ready.isChecked() and card.target is None:
+            if self.only_ready.isChecked() and card.target is None and card.release is None:
                 continue
             if text and text not in f"{g.title} {g.code} {g.year}".lower():
                 continue
@@ -316,8 +362,12 @@ class LauncherWindow(QMainWindow):
             section.relayout(width, visible)
         self.empty.setVisible(not visible)
         ready = sum(1 for c in self.cards.values() if c.target)
-        self.counter.setText(f"{ready} checklist{'s' if ready > 1 else ''} disponible"
-                             f"{'s' if ready > 1 else ''} sur {len(self.cards)} jeux")
+        to_get = sum(1 for c in self.cards.values() if c.target is None and c.release)
+        text = (f"{ready} checklist{'s' if ready > 1 else ''} installée"
+                f"{'s' if ready > 1 else ''} sur {len(self.cards)} jeux")
+        if to_get:
+            text += f" · {to_get} à télécharger"
+        self.counter.setText(text)
 
     def eventFilter(self, obj, event):
         if obj is self.scroll.viewport() and event.type() == QEvent.Resize:
@@ -332,6 +382,9 @@ class LauncherWindow(QMainWindow):
 
     # -- Actions -------------------------------------------------------
     def open_card(self, card: GameCard) -> None:
+        if card.target is None and card.release is not None:
+            self.download(card)
+            return
         if card.target is None:
             answer = QMessageBox.question(
                 self, APP_NAME,
@@ -366,6 +419,11 @@ class LauncherWindow(QMainWindow):
             ("Ouvrir le dossier", card.target is not None,
              lambda: os.startfile(card.target.parent)),
             None,
+            (self._download_label(card), card.release is not None
+             and self.updater.downloading is None, lambda: self.download(card)),
+            ("Voir sur GitHub", bool(card.game.repo), lambda: QDesktopServices.openUrl(
+                QUrl(f"https://github.com/{card.game.repo}/releases"))),
+            None,
             ("Choisir une jaquette…", True, lambda: self.choose_cover(card)),
             ("Jaquette par défaut", code in self.settings.get("covers", {}),
              lambda: self.reset_cover(card)),
@@ -380,6 +438,45 @@ class LauncherWindow(QMainWindow):
             act.triggered.connect(slot)
             menu.addAction(act)
         menu.exec(QCursor.pos())
+
+    # -- Téléchargement depuis GitHub -----------------------------------
+    def _download_label(self, card: GameCard) -> str:
+        if card.release is None:
+            return "Télécharger depuis GitHub" if card.game.repo else "Pas de version sur GitHub"
+        update = self._update_for(card.game.code, card.target, card.release)
+        if update:
+            return f"Mettre à jour ({update})"
+        if card.target is not None:
+            return f"Retélécharger depuis GitHub ({card.release.tag})"
+        return f"Télécharger depuis GitHub ({card.release.tag})"
+
+    def download(self, card: GameCard) -> None:
+        if not self.updater.download(card.game):
+            self.statusBar().showMessage("Un téléchargement est déjà en cours.", 5000)
+            return
+        self.progress[card.game.code] = 0.0
+        self.detect()
+        self.statusBar().showMessage(f"{card.game.title} : téléchargement de la checklist…")
+
+    def _download_progress(self, code: str, got: int, total: int) -> None:
+        if total > 0:
+            self.progress[code] = got / total
+            card = self.cards[code]
+            card.set_state(card.target, card.cover.is_last, card.release, None,
+                           self.progress[code])
+
+    def _download_done(self, code: str, tag: str, path: str) -> None:
+        self.progress.pop(code, None)
+        self.settings.setdefault("downloads", {})[code] = {"tag": tag, "path": path}
+        save_settings(self.settings)
+        self.detect()
+        title = self.cards[code].game.title
+        self.statusBar().showMessage(f"{title} : checklist {tag} installée dans {path}", 10000)
+
+    def _download_failed(self, code: str, message: str) -> None:
+        self.progress.pop(code, None)
+        self.detect()
+        QMessageBox.warning(self, APP_NAME, f"{self.cards[code].game.title} :\n{message}")
 
     def choose_target(self, card: GameCard) -> None:
         start = str(card.target.parent) if card.target else ""
