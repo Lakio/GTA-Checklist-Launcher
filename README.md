@@ -2,15 +2,17 @@
 
 Launcher qui liste tous les GTA (sauf GTA Online) pour lancer la checklist 100%.
 
+**[⬇ Télécharger le launcher (GTA_Checklist.exe)](https://github.com/Lakio/GTA-Checklist-Launcher/releases/latest/download/GTA_Checklist.exe)**. C'est un fichier unique qui fonctionne sans Python. Toutes les versions sont sur la [page des releases](https://github.com/Lakio/GTA-Checklist-Launcher/releases).
+
 ## Checklists disponibles
 
 Chaque checklist est un projet à part, avec son propre dépôt :
 
-| Jeu | Dépôt |
-|---|---|
-| GTA III | [Lakio/GTA3-Checklist](https://github.com/Lakio/GTA3-Checklist) |
-| GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) |
-| GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) |
+| Jeu | Dépôt | Téléchargement |
+|---|---|---|
+| GTA III | [Lakio/GTA3-Checklist](https://github.com/Lakio/GTA3-Checklist) | [GTA3_Checklist.exe](https://github.com/Lakio/GTA3-Checklist/releases/latest/download/GTA3_Checklist.exe) |
+| GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) | [GTAVC_Checklist.exe](https://github.com/Lakio/GTAVC-Checklist/releases/latest/download/GTAVC_Checklist.exe) |
+| GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) | [GTASA_Checklist.exe](https://github.com/Lakio/GTASA-Checklist/releases/latest/download/GTASA_Checklist.exe) |
 
 Le plus simple est de laisser le launcher les télécharger (voir ci-dessous). Pour travailler sur leur code, clone chaque dépôt à côté de celui du launcher, dans le dossier `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
 
@@ -30,7 +32,7 @@ Pour qu'une checklist soit téléchargeable, son jeu doit avoir un dépôt (`rep
 
 ### Version .exe (recommandée)
 
-`dist\GTA_Checklist.exe` est un fichier unique qui fonctionne sans Python. Pour le reconstruire, double-clique sur **`build_exe.bat`**.
+[Télécharge `GTA_Checklist.exe`](https://github.com/Lakio/GTA-Checklist-Launcher/releases/latest/download/GTA_Checklist.exe) depuis la dernière release. C'est un fichier unique qui fonctionne sans Python. Pour le reconstruire depuis les sources dans `dist\GTA_Checklist.exe`, double-clique sur **`build_exe.bat`**.
 
 ### Depuis les sources
 
