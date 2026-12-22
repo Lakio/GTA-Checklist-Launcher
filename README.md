@@ -1,0 +1,57 @@
+# GTA Checklist
+
+Launcher qui liste tous les GTA (sauf GTA Online). Choisis le jeu auquel tu joues pour ouvrir sa checklist du 100 %.
+
+## Lancer
+
+### Version .exe (recommandée)
+
+`dist\GTA_Checklist.exe` est un fichier unique qui fonctionne sans Python. Pour le reconstruire, double-clique sur **`build_exe.bat`**.
+
+### Depuis les sources
+
+Double-clique sur **`Lancer.bat`**. Au premier lancement, l'environnement Python est créé et les dépendances sont installées. Python 3.10 ou plus récent est requis.
+
+## Les jeux
+
+19 jeux, regroupés par époque :
+
+| Époque | Jeux |
+|---|---|
+| 2D | GTA, London 1969, London 1961, GTA 2 |
+| 3D | GTA III, Vice City, San Andreas, Advance, Liberty City Stories, Vice City Stories |
+| HD | GTA IV, The Lost and Damned, The Ballad of Gay Tony, Chinatown Wars, GTA V, GTA VI |
+| Definitive Edition | GTA III, Vice City, San Andreas |
+
+- Un clic sur une carte lance la checklist du jeu.
+- Un jeu sans checklist affiche « Checklist à venir ».
+- Le badge « Dernière partie » marque le dernier jeu lancé.
+- Clic droit sur une carte pour :
+  - choisir l'exécutable à la main ;
+  - revenir à la détection automatique ;
+  - ouvrir le dossier de la checklist.
+
+## Comment le launcher trouve les checklists
+
+Chaque jeu a un code : `GTASA`, `GTAIV`, `GTAVC`… Sa checklist doit s'appeler `<code>_Checklist`. Le launcher cherche, dans cet ordre :
+
+1. le chemin choisi à la main (clic droit) ;
+2. `<code>_Checklist.exe` à côté du launcher ou dans un dossier `checklists\` ;
+3. le dossier du projet `<code>_Checklist\`, à côté du launcher ou jusqu'à trois dossiers au-dessus. Il y prend `<code>_Checklist.exe`, puis `dist\<code>_Checklist.exe`, puis `main.py`.
+
+Si seul `main.py` est trouvé, la checklist est lancée avec le Python de son dossier `.venv`.
+
+Avec l'arborescence actuelle, les checklists sont trouvées sans réglage :
+
+```
+test\
+├── GTA_Checklist\     ← ce launcher
+├── GTASA_Checklist\   → dist\GTASA_Checklist.exe
+└── GTAIV_Checklist\   → main.py (pas encore d'exe)
+```
+
+Pour ajouter un jeu, crée son projet `<code>_Checklist` à côté des autres. Il apparaît dans le launcher sans modifier le code. Les codes de chaque jeu sont dans [gta_launcher/games.py](gta_launcher/games.py).
+
+## Fichiers
+
+Les réglages sont dans `%APPDATA%\GTA_Checklist\launcher.json` : chemins choisis à la main, filtres, dernier jeu lancé.
