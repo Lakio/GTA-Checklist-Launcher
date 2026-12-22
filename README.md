@@ -2,6 +2,18 @@
 
 Launcher qui liste tous les GTA (sauf GTA Online) pour lancer la checklist 100%.
 
+## Checklists disponibles
+
+Chaque checklist est un projet à part, avec son propre dépôt :
+
+| Jeu | Dépôt |
+|---|---|
+| GTA III | [Lakio/GTA3-Checklist](https://github.com/Lakio/GTA3-Checklist) |
+| GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) |
+| GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) |
+
+Clone ou télécharge chaque dépôt à côté de celui du launcher, dans le dossier `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
+
 ## Lancer
 
 ### Version .exe (recommandée)
@@ -58,6 +70,8 @@ Avec l'arborescence actuelle, les checklists sont trouvées sans réglage :
 ```
 test\
 ├── GTA_Checklist\     ← ce launcher
+├── GTA3_Checklist\    → dist\GTA3_Checklist.exe
+├── GTAVC_Checklist\   → dist\GTAVC_Checklist.exe
 ├── GTASA_Checklist\   → dist\GTASA_Checklist.exe
 └── GTAIV_Checklist\   → main.py (pas encore d'exe)
 ```
