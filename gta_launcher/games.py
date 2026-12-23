@@ -57,7 +57,8 @@ GAMES = [
     # extension gratuite sans boîte : bannière titre
     Game("GTA1961", "GTA: London 1961", 1999, "2d", "#7d3c98",
          wiki("Обложка GTA London 1961.png", "ru"), repo="Lakio/GTA1961-Checklist"),
-    Game("GTA2", "Grand Theft Auto 2", 1999, "2d", "#d35400", wiki("GTA2 Box art.jpg")),
+    Game("GTA2", "Grand Theft Auto 2", 1999, "2d", "#d35400", wiki("GTA2 Box art.jpg"),
+         repo="Lakio/GTA2-Checklist"),
     # -- Époque 3D -----------------------------------------------------
     Game("GTA3", "Grand Theft Auto III", 2001, "3d", "#7f8c8d", wiki("GTA3boxcover.jpg"),
          repo="Lakio/GTA3-Checklist"),
