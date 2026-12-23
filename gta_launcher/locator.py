@@ -47,10 +47,10 @@ def launcher_dir() -> Path:
 def search_roots() -> list[Path]:
     """Dossiers où chercher les checklists, du plus proche au plus éloigné."""
     here = launcher_dir()
-    roots = [here, here / "checklists"]
+    roots = [here, here / "Checklist", here / "checklists"]
     # launcher lancé depuis dist\ : on remonte jusqu'au dossier qui contient les projets
     for parent in list(here.parents)[:3]:
-        roots += [parent, parent / "checklists"]
+        roots += [parent, parent / "Checklist", parent / "checklists"]
     roots.append(app_dir() / "checklists")      # téléchargées, si le dossier du launcher est protégé
     seen, out = set(), []
     for r in roots:

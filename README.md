@@ -10,11 +10,13 @@ Chaque checklist est un projet à part, avec son propre dépôt :
 
 | Jeu | Dépôt | Téléchargement |
 |---|---|---|
+| GTA 1 | [Lakio/GTA1-Checklist](https://github.com/Lakio/GTA1-Checklist) | [GTA1_Checklist.exe](https://github.com/Lakio/GTA1-Checklist/releases/latest/download/GTA1_Checklist.exe) |
+| GTA London 1969 | [Lakio/GTA1969-Checklist](https://github.com/Lakio/GTA1969-Checklist) | [GTA1969_Checklist.exe](https://github.com/Lakio/GTA1969-Checklist/releases/latest/download/GTA1969_Checklist.exe) |
 | GTA III | [Lakio/GTA3-Checklist](https://github.com/Lakio/GTA3-Checklist) | [GTA3_Checklist.exe](https://github.com/Lakio/GTA3-Checklist/releases/latest/download/GTA3_Checklist.exe) |
 | GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) | [GTAVC_Checklist.exe](https://github.com/Lakio/GTAVC-Checklist/releases/latest/download/GTAVC_Checklist.exe) |
 | GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) | [GTASA_Checklist.exe](https://github.com/Lakio/GTASA-Checklist/releases/latest/download/GTASA_Checklist.exe) |
 
-Le plus simple est de laisser le launcher les télécharger (voir ci-dessous). Pour travailler sur leur code, clone chaque dépôt à côté de celui du launcher, dans le dossier `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
+Le plus simple est de laisser le launcher les télécharger (voir ci-dessous). Pour travailler sur leur code, clone chaque dépôt dans le dossier `Checklist\` du launcher, sous le nom `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
 
 ## Téléchargement depuis GitHub
 
@@ -74,23 +76,26 @@ Si une jaquette ne se télécharge pas, le launcher affiche le titre du jeu à l
 Chaque jeu a un code : `GTASA`, `GTAIV`, `GTAVC`… Sa checklist doit s'appeler `<code>_Checklist`. Le launcher cherche, dans cet ordre :
 
 1. le chemin choisi à la main (clic droit) ;
-2. `<code>_Checklist.exe` à côté du launcher ou dans un dossier `checklists\` ;
-3. le dossier du projet `<code>_Checklist\`, à côté du launcher ou jusqu'à trois dossiers au-dessus. Il y prend `<code>_Checklist.exe`, puis `dist\<code>_Checklist.exe`, puis `main.py`.
+2. `<code>_Checklist.exe` à côté du launcher ou dans un dossier `Checklist\` ou `checklists\` ;
+3. le dossier du projet `<code>_Checklist\`, à côté du launcher, dans son dossier `Checklist\`, ou jusqu'à trois dossiers au-dessus (et leur dossier `Checklist\`). Il y prend `<code>_Checklist.exe`, puis `dist\<code>_Checklist.exe`, puis `main.py`.
 
 Si seul `main.py` est trouvé, la checklist est lancée avec le Python de son dossier `.venv`.
 
 Avec l'arborescence actuelle, les checklists sont trouvées sans réglage :
 
 ```
-test\
-├── GTA_Checklist\     ← ce launcher
-├── GTA3_Checklist\    → dist\GTA3_Checklist.exe
-├── GTAVC_Checklist\   → dist\GTAVC_Checklist.exe
-├── GTASA_Checklist\   → dist\GTASA_Checklist.exe
-└── GTAIV_Checklist\   → main.py (pas encore d'exe)
+GTA_Checklist_Launcher\        ← ce launcher
+└── Checklist\
+    ├── GTA1_Checklist\        → dist\GTA1_Checklist.exe
+    ├── GTA1969_Checklist\     → dist\GTA1969_Checklist.exe
+    ├── GTA3_Checklist\        → dist\GTA3_Checklist.exe
+    ├── GTAVC_Checklist\       → dist\GTAVC_Checklist.exe
+    └── GTASA_Checklist\       → dist\GTASA_Checklist.exe
 ```
 
-Pour ajouter un jeu, crée son projet `<code>_Checklist` à côté des autres. Il apparaît dans le launcher sans modifier le code. Les codes de chaque jeu sont dans [gta_launcher/games.py](gta_launcher/games.py).
+Le dossier `Checklist\` est ignoré par git : chaque checklist y garde son propre dépôt.
+
+Pour ajouter un jeu, crée son projet `<code>_Checklist` dans `Checklist\`. Il apparaît dans le launcher sans modifier le code. Les codes de chaque jeu sont dans [gta_launcher/games.py](gta_launcher/games.py).
 
 ## Fichiers
 

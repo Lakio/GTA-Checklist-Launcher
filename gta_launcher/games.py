@@ -50,9 +50,10 @@ ERAS = [
 
 GAMES = [
     # -- Époque 2D -----------------------------------------------------
-    Game("GTA1", "Grand Theft Auto", 1997, "2d", "#c0392b", wiki("GTA - Box Front.jpg")),
+    Game("GTA1", "Grand Theft Auto", 1997, "2d", "#c0392b", wiki("GTA - Box Front.jpg"),
+         repo="Lakio/GTA1-Checklist"),
     Game("GTA1969", "GTA: London 1969", 1999, "2d", "#8e44ad",
-         wiki("Grand Theft Auto London 1969.jpg")),
+         wiki("Grand Theft Auto London 1969.jpg"), repo="Lakio/GTA1969-Checklist"),
     # extension gratuite sans boîte : bannière titre
     Game("GTA1961", "GTA: London 1961", 1999, "2d", "#7d3c98",
          wiki("Обложка GTA London 1961.png", "ru")),
