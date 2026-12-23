@@ -12,6 +12,7 @@ Chaque checklist est un projet à part, avec son propre dépôt :
 |---|---|---|
 | GTA 1 | [Lakio/GTA1-Checklist](https://github.com/Lakio/GTA1-Checklist) | [GTA1_Checklist.exe](https://github.com/Lakio/GTA1-Checklist/releases/latest/download/GTA1_Checklist.exe) |
 | GTA London 1969 | [Lakio/GTA1969-Checklist](https://github.com/Lakio/GTA1969-Checklist) | [GTA1969_Checklist.exe](https://github.com/Lakio/GTA1969-Checklist/releases/latest/download/GTA1969_Checklist.exe) |
+| GTA London 1961 | [Lakio/GTA1961-Checklist](https://github.com/Lakio/GTA1961-Checklist) | [GTA1961_Checklist.exe](https://github.com/Lakio/GTA1961-Checklist/releases/latest/download/GTA1961_Checklist.exe) |
 | GTA III | [Lakio/GTA3-Checklist](https://github.com/Lakio/GTA3-Checklist) | [GTA3_Checklist.exe](https://github.com/Lakio/GTA3-Checklist/releases/latest/download/GTA3_Checklist.exe) |
 | GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) | [GTAVC_Checklist.exe](https://github.com/Lakio/GTAVC-Checklist/releases/latest/download/GTAVC_Checklist.exe) |
 | GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) | [GTASA_Checklist.exe](https://github.com/Lakio/GTASA-Checklist/releases/latest/download/GTASA_Checklist.exe) |
@@ -88,6 +89,7 @@ GTA_Checklist_Launcher\        ← ce launcher
 └── Checklist\
     ├── GTA1_Checklist\        → dist\GTA1_Checklist.exe
     ├── GTA1969_Checklist\     → dist\GTA1969_Checklist.exe
+    ├── GTA1961_Checklist\     → dist\GTA1961_Checklist.exe
     ├── GTA3_Checklist\        → dist\GTA3_Checklist.exe
     ├── GTAVC_Checklist\       → dist\GTAVC_Checklist.exe
     └── GTASA_Checklist\       → dist\GTASA_Checklist.exe
