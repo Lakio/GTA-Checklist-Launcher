@@ -69,7 +69,7 @@ GAMES = [
     Game("GTAA", "GTA Advance", 2004, "3d", "#16a085", wiki("GTA Advance-cover.jpg", "pt"),
          repo="Lakio/GTAA-Checklist"),
     Game("GTALCS", "GTA: Liberty City Stories", 2005, "3d", "#2980b9",
-         wiki("Grand Theft Auto Liberty City Stories box.jpg")),
+         wiki("Grand Theft Auto Liberty City Stories box.jpg"), repo="Lakio/GTALCS-Checklist"),
     Game("GTAVCS", "GTA: Vice City Stories", 2006, "3d", "#f39c12",
          wiki("GTA Vice City Stories PSP boxart.jpg")),
     # -- Époque HD -----------------------------------------------------

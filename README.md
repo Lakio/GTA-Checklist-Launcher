@@ -18,6 +18,7 @@ Chaque checklist est un projet à part, avec son propre dépôt :
 | GTA Vice City | [Lakio/GTAVC-Checklist](https://github.com/Lakio/GTAVC-Checklist) | [GTAVC_Checklist.exe](https://github.com/Lakio/GTAVC-Checklist/releases/latest/download/GTAVC_Checklist.exe) |
 | GTA San Andreas | [Lakio/GTASA-Checklist](https://github.com/Lakio/GTASA-Checklist) | [GTASA_Checklist.exe](https://github.com/Lakio/GTASA-Checklist/releases/latest/download/GTASA_Checklist.exe) |
 | GTA Advance | [Lakio/GTAA-Checklist](https://github.com/Lakio/GTAA-Checklist) | [GTAA_Checklist.exe](https://github.com/Lakio/GTAA-Checklist/releases/latest/download/GTAA_Checklist.exe) |
+| GTA Liberty City Stories | [Lakio/GTALCS-Checklist](https://github.com/Lakio/GTALCS-Checklist) | [GTALCS_Checklist.exe](https://github.com/Lakio/GTALCS-Checklist/releases/latest/download/GTALCS_Checklist.exe) |
 
 Le plus simple est de laisser le launcher les télécharger (voir ci-dessous). Pour travailler sur leur code, clone chaque dépôt dans le dossier `Checklist\` du launcher, sous le nom `<code>_Checklist` (voir [plus bas](#comment-le-launcher-trouve-les-checklists)).
 
@@ -96,7 +97,8 @@ GTA_Checklist_Launcher\        ← ce launcher
     ├── GTA3_Checklist\        → dist\GTA3_Checklist.exe
     ├── GTAVC_Checklist\       → dist\GTAVC_Checklist.exe
     ├── GTASA_Checklist\       → dist\GTASA_Checklist.exe
-    └── GTAA_Checklist\        → dist\GTAA_Checklist.exe
+    ├── GTAA_Checklist\        → dist\GTAA_Checklist.exe
+    └── GTALCS_Checklist\      → dist\GTALCS_Checklist.exe
 ```
 
 Le dossier `Checklist\` est ignoré par git : chaque checklist y garde son propre dépôt.
